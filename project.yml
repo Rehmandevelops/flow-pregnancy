@@ -1,0 +1,52 @@
+# XcodeGen spec — generate the Xcode project on a Mac:
+#   brew install xcodegen && xcodegen generate && open PregnancyTracker.xcodeproj
+name: PregnancyTracker
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  PregnancyTracker:
+    type: application
+    platform: iOS
+    sources:
+      - PregnancyTracker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.pregnancytracker
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        # Display name only: target, bundle id, and data format stay
+        # unchanged so existing installs keep their data.
+        INFOPLIST_KEY_CFBundleDisplayName: Flow
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  PregnancyTrackerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - PregnancyTrackerTests
+    dependencies:
+      - target: PregnancyTracker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.pregnancytracker.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  PregnancyTracker:
+    build:
+      targets:
+        PregnancyTracker: all
+        PregnancyTrackerTests: [test]
+    test:
+      targets:
+        - PregnancyTrackerTests

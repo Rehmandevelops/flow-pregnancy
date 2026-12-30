@@ -1,0 +1,24 @@
+# One screen per line: a name, then the launch arguments that open it.
+# Flow reads `-screen <name>` in DEBUG builds with sample data
+# (see PregnancyTracker/App/ScreenRouting.swift). Each screen is
+# photographed in light and dark by ci/build_ios.sh.
+onboarding -screen onboarding
+today -screen today
+discover -screen discover
+sizeguide -screen sizeguide
+timeline -screen timeline
+guides -screen guides
+food -screen food
+tools -screen tools
+kick -screen kick
+contraction -screen contraction
+log -screen log
+checklists -screen checklists
+names -screen names
+birthplan -screen birthplan
+due -screen due
+community -screen community
+appointments -screen appointments
+questions -screen questions
+more -screen more
+settings -screen settings

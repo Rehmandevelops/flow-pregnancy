@@ -1,0 +1,54 @@
+# Builds the iOS app on a GitHub cloud Mac, runs it in the iPhone Simulator, and
+# saves screenshots, a video and a short list of errors. No Apple account needed.
+name: iOS build and screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "**.swift"
+      - "**.metal"
+      - "**.xcassets/**"
+      - "**.xcodeproj/**"
+      - "project.yml"
+      - "ci/**"
+      - ".github/workflows/ios.yml"
+
+permissions:
+  contents: read
+
+# A newer push stops the older run, so no minutes are wasted.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Has Xcode 27. If this label ever stops working, try macos-26.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build, run and take screenshots
+        run: bash ci/build_ios.sh
+
+      - name: Show the result on the run page
+        if: always()
+        run: |
+          if [ -f output/report.md ]; then
+            cat output/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The build stopped before a report was written. Open the log above." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Save the report, screenshots and video
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-result
+          path: output/
+          if-no-files-found: ignore
+          retention-days: 7
