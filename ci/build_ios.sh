@@ -82,8 +82,18 @@ shoot() {
     CRASHED="$CRASHED $name-$look"
     return
   fi
-  sleep 6
+  sleep 10
   xcrun simctl io "$DEVICE" screenshot "$OUT/screenshots/$name-$look.png" >/dev/null 2>&1
+  # Heavy Canvas screens can still be a blank white/black frame at first
+  # shot (11 of 40 in Codemagic build #3, all ~70 KB vs 500 KB+ real
+  # screens). If the file is suspiciously small, wait and retake once.
+  local size
+  size=$(stat -f%z "$OUT/screenshots/$name-$look.png" 2>/dev/null || echo 0)
+  if [ "$size" -lt 150000 ]; then
+    echo "Retaking $name-$look (first shot only $size bytes)"
+    sleep 10
+    xcrun simctl io "$DEVICE" screenshot "$OUT/screenshots/$name-$look.png" >/dev/null 2>&1
+  fi
   local running
   running=$(xcrun simctl spawn "$DEVICE" launchctl list)
   if ! grep -qF "$BUNDLE" <<< "$running"; then
