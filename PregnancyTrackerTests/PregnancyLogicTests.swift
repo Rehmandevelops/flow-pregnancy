@@ -33,8 +33,13 @@ final class PregnancyLogicTests: XCTestCase {
 
     func testDueDateIs280DaysAfterLMP() {
         let lmp = date(year: 2026, month: 1, day: 1)
-        let due = PregnancyLogic.dueDate(fromLMP: lmp)
-        let days = calendar.dateComponents([.day], from: lmp, to: due).day
+        // dueDate works in whole calendar days (start-of-day), so measure
+        // from start-of-day too, in the same fixed calendar — measuring
+        // from noon in a different timezone truncates to 279 days.
+        let due = PregnancyLogic.dueDate(fromLMP: lmp, calendar: calendar)
+        let days = calendar.dateComponents(
+            [.day], from: calendar.startOfDay(for: lmp), to: due
+        ).day
         XCTAssertEqual(days, 280)
     }
 
